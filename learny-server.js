@@ -2,7 +2,6 @@ const express = require('express');
 const { MongoClient, ObjectId } = require('mongodb');
 require('dotenv').config();
 const courses = require('./courses');
-// var http = require("http");
 
 const app = express();
 
@@ -20,6 +19,19 @@ app.use((req, res, next) => {
     }
  
     next();
+});
+
+app.use((req,res,next) => {
+    req.time = new Date().toISOString();
+    console.log(`${req.method} Request received at ${req.time} -- Hostname: ${req.hostname}, Path: ${req.path}, Query: ${JSON.stringify(req.query)}`);
+    next();
+});
+
+app.use('/images', express.static('images'));
+
+//If the image was not found in the folder above, send an error message
+app.use('/images', (req, res) => {
+    res.status(404).send({ error: "Image not found" });
 });
 
 const url = process.env.MONGODB_URI;
