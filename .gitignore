@@ -1,5 +1,6 @@
 # Ignore node dependencies
 node_modules/
 
-#Ignore OS files
+#Ignore OS files and others
 .DS_Store
+.env
