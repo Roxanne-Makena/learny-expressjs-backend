@@ -31,8 +31,18 @@ async function startServer() {
     try {
         await client.connect();
 
-        console.log("Connected successfully toLearny's MongoDB");
+        console.log("Connected successfully to Learny's MongoDB");
         db = client.db('learnywebstore');
+
+        let lessonsCollection = db.collection('lessons');
+
+        const lessonCount = await lessonsCollection.countDocuments();
+        if (lessonCount === 0) {
+            await lessonsCollection.insertMany(courses);
+            console.log("All lessons inserted into MongoDB.");
+        } else {
+            console.log("Lessons are already in the db.");
+        }
 
         //Error handling middleware
         app.use((err, req, res, next) => {
