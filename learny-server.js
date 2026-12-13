@@ -66,15 +66,39 @@ async function startServer() {
             next();
         });
 
-        // Get all lessons
         app.get('/collection/:collectionName', async (req, res, next) => {
             try {
-                const courses = await req.collection.find({}).toArray();
-                res.send(courses);
+                const result = await req.collection.find({}).toArray();
+                res.send(result);
             } catch (error) {
                 next(error);
             }
         });
+
+        app.get('/lessons', async (req, res, next) => {
+            try {
+                const lessons = await lessonsCollection.find({}).toArray();
+                res.send(lessons);
+            } catch (error) {
+                next(error);
+            }
+        });
+
+        app.post('/collection/:collectionName', async (req, res, next) => {
+            try {
+
+                if (req.params.collectionName !== 'orders') {
+                    return res.status(403).send({ msg: 'You can only add to the "orders" collection' });
+                }
+                const order = await req.collection.insertOne(req.body);
+                res.status(201).send({
+                    msg: 'Order added successfully',
+                    insertedID: order.insertedId
+                });
+            } catch (error) {
+                next(error);
+            }
+        }); 
 
         //Error handling middleware
         app.use((err, req, res, next) => {
