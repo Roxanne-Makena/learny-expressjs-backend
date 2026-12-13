@@ -46,7 +46,8 @@ async function startServer() {
         console.log("Connected successfully to Learny's MongoDB");
         db = client.db('learnywebstore');
 
-        let lessonsCollection = db.collection('lessons');
+        const lessonsCollection = db.collection('lessons');
+        const ordersCollection = db.collection('orders');
 
         const lessonCount = await lessonsCollection.countDocuments();
         if (lessonCount === 0) {
@@ -55,6 +56,25 @@ async function startServer() {
         } else {
             console.log("Lessons are already in the db.");
         }
+
+        app.get('/', (req, res) => {
+            res.send('Select a collection, e.g. /lessons/ or /orders');
+        });
+
+        app.param('collectionName', (req, res, next, collectionName) => {
+            req.collection = db.collection(collectionName);
+            next();
+        });
+
+        // Get all lessons
+        app.get('/collection/:collectionName', async (req, res, next) => {
+            try {
+                const courses = await req.collection.find({}).toArray();
+                res.send(courses);
+            } catch (error) {
+                next(error);
+            }
+        });
 
         //Error handling middleware
         app.use((err, req, res, next) => {
