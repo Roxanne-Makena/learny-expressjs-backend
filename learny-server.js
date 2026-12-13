@@ -100,6 +100,25 @@ async function startServer() {
             }
         }); 
 
+        app.put('/lessons/:id', async (req, res, next) => {
+            try {
+                if (!ObjectId.isValid(req.params.id)) {
+                    return res.status(400).send({ msg: "Invalid LessonID" });
+                }
+
+                const updatedLesson = await lessonsCollection.updateOne(
+                    { _id: new ObjectId(req.params.id) },
+                    { $set: req.body }
+                );
+
+                res.send(
+                    updatedLesson.matchedCount === 1 ? { msg: "Lesson\'s available spaces successfully updated." } : { msg: 'Error. Lesson not found' }
+                );
+            } catch (err) {
+                next(err);
+            }
+        });
+
         //Error handling middleware
         app.use((err, req, res, next) => {
             console.error(err);
