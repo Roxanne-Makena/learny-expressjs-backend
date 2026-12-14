@@ -119,6 +119,44 @@ async function startServer() {
             }
         });
 
+        app.get('/enrolment/:id', async (req, res, next) => {
+            try {
+                if (!ObjectId.isValid(req.params.id)) {
+                    return res.status(400).send({ msg: "Invalid LessonID" });
+                }
+
+                const lesson = await lessonsCollection.findOne({
+                    _id: new ObjectId(req.params.id)
+                });
+
+                if (!lesson) {
+                    return res.status(404).send({ msg: 'Error. Lesson not found' });
+                }
+
+                const ordersWithLesson = await ordersCollection.find({
+                    "lessons.lessonID": req.params.id
+                }).toArray();
+
+                let enrolment = 0;
+                ordersWithLesson.forEach(function (order) {
+                    order.lessons.forEach(function (orderedLesson) {
+                        if (orderedLesson.lessonID === req.params.id) {
+                            enrolment += orderedLesson.quantity;
+                        }
+                    });
+                });
+
+                res.send({
+                    lessonID: req.params.id,
+                    title: lesson.title,
+                    enrolment: enrolment
+                });
+
+            } catch (error) {
+                next(error);
+            }
+        });
+
         //Error handling middleware
         app.use((err, req, res, next) => {
             console.error(err);
