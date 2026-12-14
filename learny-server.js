@@ -2,6 +2,7 @@ const express = require('express');
 const { MongoClient, ObjectId } = require('mongodb');
 require('dotenv').config();
 const courses = require('./courses');
+const teachers = require('./teachers');
 
 const app = express();
 
@@ -48,6 +49,7 @@ async function startServer() {
 
         const lessonsCollection = db.collection('lessons');
         const ordersCollection = db.collection('orders');
+        const teachersCollection = db.collection('teachers');
 
         const lessonCount = await lessonsCollection.countDocuments();
         if (lessonCount === 0) {
@@ -55,6 +57,31 @@ async function startServer() {
             console.log("All lessons inserted into MongoDB.");
         } else {
             console.log("Lessons are already in the db.");
+        }
+
+        const numOfTeachers = await teachersCollection.countDocuments();
+        if (numOfTeachers === 0) {
+            const allLessons = await lessonsCollection.find({}).toArray();
+
+            const teachersToInsert = teachers.map(function handleTeacher(teacher) {
+                return {
+                    firstName: teacher.firstName,
+                    lastName: teacher.lastName,
+                    lessonIDs: allLessons
+                        .filter(function isTaught(lesson) {
+                            return teacher.lessonsTaught.includes(lesson.id);
+                        })
+                        .map(function getLessonId(lesson) {
+                            return lesson._id;
+                        })
+                };
+            });
+
+            await teachersCollection.insertMany(teachersToInsert);
+            console.log("All teachers inserted into MongoDB.");
+            
+        } else {
+            console.log("Teachers are already in the db.");
         }
 
         app.get('/', (req, res) => {
