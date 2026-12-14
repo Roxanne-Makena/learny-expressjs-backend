@@ -30,7 +30,6 @@ app.use((req,res,next) => {
 
 app.use('/images', express.static('images'));
 
-//If the image was not found in the folder above, send an error message
 app.use('/images', (req, res) => {
     res.status(404).send({ error: "Image not found" });
 });
@@ -79,7 +78,7 @@ async function startServer() {
 
             await teachersCollection.insertMany(teachersToInsert);
             console.log("All teachers inserted into MongoDB.");
-            
+
         } else {
             console.log("Teachers are already in the db.");
         }
